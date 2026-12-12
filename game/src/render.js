@@ -16,7 +16,7 @@ export const NODE_LABELS = {
 
 export function cardHtml(inst, opts = {}) {
   const def = cardDef(inst);
-  const classes = ["card", def.type, def.rarity === "rare" ? "rare" : "",
+  const classes = ["card", def.type, `rarity-${def.rarity}`,
     opts.unplayable ? "unplayable" : "", opts.selected ? "selected" : "",
     opts.staticCard ? "static" : ""].join(" ");
   const style = opts.style ? ` style="${opts.style}"` : "";
@@ -25,9 +25,9 @@ export function cardHtml(inst, opts = {}) {
   return `<div class="${classes}"${style} ${attrs} role="button" aria-label="${def.name}">
     <div class="cost">${def.cost}</div>${price}
     <div class="cname">${def.name}${def.upgraded ? ' <span class="upg">+</span>' : ""}</div>
-    <div class="art">${def.icon}</div>
-    <div class="ctype">${def.type} · ${def.rarity}</div>
-    <div class="ctext">${cardText(inst)}</div>
+    <div class="art"><span class="articon">${def.icon}</span></div>
+    <div class="ctype"><span class="gem"></span>${def.type} · ${def.rarity}<span class="gem"></span></div>
+    <div class="ctext"><span>${cardText(inst)}</span></div>
   </div>`;
 }
 
@@ -170,7 +170,7 @@ export function mapHtml(run, ui) {
   }
   const nodes = allNodes(run.map).map((node) => {
     const p = pos(node);
-    const cls = ["map-node", node.type === "boss" ? "boss" : "",
+    const cls = ["map-node", `node-${node.type}`,
       node.done ? "done" : "", node.id === run.at ? "current" : "",
       reachable.has(node.id) ? "reachable" : ""].join(" ");
     const label = node.type === "boss" || reachable.has(node.id)
