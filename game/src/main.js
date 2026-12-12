@@ -95,6 +95,36 @@ function enemyCenter(enemy) {
   return { x: el.offsetLeft + 125, y: 800 - 252 - 190 };
 }
 
+function pulse(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), 480);
+}
+
+// A played card flies from the hand toward its target and bursts.
+function flyCard(handIndex, targetIndex) {
+  const cardEl = document.querySelector(`[data-act="card"][data-idx="${handIndex}"]`);
+  if (!cardEl) return;
+  const stage = document.getElementById("stage") || document.body;
+  const from = cardEl.getBoundingClientRect();
+  const stageBox = stage.getBoundingClientRect();
+  const clone = cardEl.cloneNode(true);
+  clone.className = "card-fly";
+  clone.removeAttribute("data-act");
+  clone.style.left = `${from.left - stageBox.left}px`;
+  clone.style.top = `${from.top - stageBox.top}px`;
+  clone.style.transform = "rotate(0deg) scale(1)";
+  stage.appendChild(clone);
+  const target = targetIndex !== null && targetIndex !== undefined
+    ? enemyCenter(combat.enemies[targetIndex] || combat.enemies[0]) : { x: 212, y: 330 };
+  requestAnimationFrame(() => {
+    clone.style.transform =
+      `translate(${target.x - (from.left - stageBox.left) - 59}px, ${target.y - (from.top - stageBox.top) - 80}px) rotate(9deg) scale(.55)`;
+    clone.style.opacity = "0.15";
+  });
+  setTimeout(() => clone.remove(), 430);
+}
+
 function playEvents(events) {
   for (const ev of events) {
     if (ev.kind === "enemyHit") {
@@ -260,6 +290,8 @@ function tryPlayCard(handIndex, targetIndex = null) {
   ui.selected = null;
   ui.needsTarget = false;
   sfx.card();
+  flyCard(handIndex, def.type === "attack" ? (targetIndex ?? 0) : null);
+  if (def.type === "attack") pulse(document.getElementById("hero"), "lunge");
   const events = playCard(combat, handIndex, targetIndex ?? 0);
   render();
   if (events) playEvents(events);
@@ -270,6 +302,10 @@ function doEndTurn() {
   if (ui.busy || !combat || combat.over) return;
   ui.busy = true;
   ui.selected = null;
+  // every living foe lunges at the cartographer as its move lands
+  livingEnemies(combat).forEach((enemy, i) => {
+    setTimeout(() => pulse(document.getElementById(`enemy-${combat.enemies.indexOf(enemy)}`), "lunge"), i * 170);
+  });
   const events = endTurn(combat);
   render();
   playEvents(events);
@@ -538,6 +574,17 @@ function shotScene(name) {
     ui.screen = "combat";
   }
   render();
+  if (name === "combat") {
+    // freeze a mid-attack moment for the cover: lunge, card in flight, hit flash
+    setTimeout(() => {
+      pulse(document.getElementById("hero"), "lunge");
+      flyCard(0, 0);
+      setTimeout(() => {
+        pulse(document.getElementById("enemy-0"), "hit");
+        floater(955, 330, "-15", "big");
+      }, 300);
+    }, 560);
+  }
 }
 
 // ---------- greedy playtest bot (?auto=seed) — proves a full run can be won ----------

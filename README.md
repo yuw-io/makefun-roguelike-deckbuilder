@@ -45,7 +45,8 @@ Or serve `game/` with any static file server and open `game/index.html`.
 | `game/src/combat.js` | Combat rules: energy, intents, statuses, powers |
 | `game/src/state.js` | Run state, branching map generation, rewards |
 | `game/src/render.js` | Every screen as HTML |
-| `game/src/art.js` | Hand-drawn SVG sprites, one silhouette per foe |
+| `game/src/art.js` | Hand-drawn SVG fallback sprites, one silhouette per foe |
+| `game/assets/` | Original painted art: hero, 11 foes (transparent cutouts), 32 card illustrations |
 | `game/src/audio.js` | Synthesized sound effects |
 | `game/src/main.js` | Boot, input, screen flow, playtest bot |
 | `main.ts` | Hands the game in: copies `game/` + `screenshots/`, writes `dossier.json` |

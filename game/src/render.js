@@ -25,7 +25,8 @@ export function cardHtml(inst, opts = {}) {
   return `<div class="${classes}"${style} ${attrs} role="button" aria-label="${def.name}">
     <div class="cost">${def.cost}</div>${price}
     <div class="cname">${def.name}${def.upgraded ? ' <span class="upg">+</span>' : ""}</div>
-    <div class="art"><span class="articon">${def.icon}</span></div>
+    <div class="art"><img class="artimg" src="assets/card-${inst.id}.jpg" alt=""
+      onerror="this.remove()" onload="this.nextElementSibling.style.display='none'"><span class="articon">${def.icon}</span></div>
     <div class="ctype"><span class="gem"></span>${def.type} · ${def.rarity}<span class="gem"></span></div>
     <div class="ctext"><span>${cardText(inst)}</span></div>
   </div>`;
@@ -94,7 +95,7 @@ export function combatHtml(run, combat, ui) {
     return `<div class="fighter ${targetable ? "targetable" : ""}" data-act="enemy" data-idx="${idx}"
         style="left:${left}px" id="enemy-${idx}" title="${intent.tip}">
       <div class="intent ${intent.cls}"><span class="ic">${intent.icon}</span>${intent.label}</div>
-      <div class="sprite">${enemySprite(enemy.def.kind, enemy.def.hue, enemy.def.boss ? 262 : 226)}</div>
+      <div class="sprite">${enemySprite(enemy.def.kind, enemy.def.hue, enemy.def.boss ? 262 : 226)}<img class="sprite-img${enemy.def.boss ? " boss" : ""}" src="assets/foe-${enemy.id}.png" alt="" onerror="this.remove()" onload="this.previousElementSibling.style.display='none'"></div>
       <div class="shadow"></div>
       <div class="name">${enemy.def.name}</div>
       ${hpBar(enemy.hp, enemy.maxHp, enemy.block)}
@@ -126,7 +127,7 @@ export function combatHtml(run, combat, ui) {
     <div class="floorlabel">Floor ${run.floor} — ${NODE_LABELS[combat.nodeType]}
       <small>Turn ${combat.turn} · seed ${run.seed}</small></div>
     <div class="fighter hero" id="hero">
-      <div class="sprite">${heroSprite(232)}</div>
+      <div class="sprite">${heroSprite(232)}<img class="sprite-img" src="assets/hero.png" alt="" onerror="this.remove()" onload="this.previousElementSibling.style.display='none'"></div>
       <div class="shadow"></div>
       <div class="name">The Cartographer</div>
       ${hpBar(run.hp, run.maxHp, combat.block)}
